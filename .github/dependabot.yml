@@ -14,6 +14,7 @@ updates:
       - "/lib/DiscreteMeasures"
       - "/lib/DiscreteMeasures/docs"
       - "/lib/OUQBase"
+      - "/test/qa"
     schedule:
       interval: "daily"
     groups:
