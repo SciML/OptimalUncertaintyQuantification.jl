@@ -33,4 +33,4 @@ Additionally, example usage and benchmarks are provided for a set of problems in
 
 1. Scott, J. K., Stuber, M. D., and Barton, P. I., “Generalized McCormick Relaxations,” Journal of Global Optimization, Vol. 51, No. 4, 2011, pp. 569–606. https://doi.org/10.1007/s10898-011-9664-7
 
-1. Horning, A., and Gerlach, A. R., “A Family of High-Order Accurate Contour Integral Methods for Strongly Continuous Semigroups,” 2024. http://arxiv.org/abs/2408.07691 
+1. Horning, A., and Gerlach, A. R., “A Family of High-Order Accurate Contour Integral Methods for Strongly Continuous Semigroups,” 2024. https://arxiv.org/abs/2408.07691 
