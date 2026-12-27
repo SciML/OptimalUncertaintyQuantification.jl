@@ -1,4 +1,5 @@
-using Symbolics, ModelingToolkit
+using Symbolics
+using ModelingToolkitBase: @parameters
 using OUQBase
 using Test
 using NaNMath

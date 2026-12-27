@@ -1,4 +1,4 @@
-using CanonicalMoments, ModelingToolkit
+using CanonicalMoments
 using OUQBase
 
 include(joinpath(@__DIR__, "..", "..", "Problems", "all_problems.jl"))
