@@ -1,6 +1,5 @@
 module OUQBase
-using ModelingToolkitBase: ModelingToolkitBase, @named, OptimizationSystem, getbounds,
-    structural_simplify, unknowns
+using ModelingToolkitBase: ModelingToolkitBase, @named, OptimizationSystem, getbounds, unknowns
 using Symbolics: Symbolics, Equation, Inequality, Num, get_variables, wrap, ≲, ≳
 using SymbolicUtils: SymbolicUtils, BasicSymbolic, @rule, substitute
 using TermInterface: arguments, iscall, operation

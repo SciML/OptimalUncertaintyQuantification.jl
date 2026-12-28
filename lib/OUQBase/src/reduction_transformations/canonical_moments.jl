@@ -146,11 +146,11 @@ function construct_optimization_problem(
     @debug "Symbolics reduced objective: $reduced_objective"
     @named opt_sys =
         OptimizationSystem(reduced_objective, p_frees_vec, ouq_sys.parameters; kwargs...)
-    sys = structural_simplify(opt_sys)
-    u0_map = map(
-        v -> 0.5 * (ModelingToolkitBase.getbounds(v)[1] .+ ModelingToolkitBase.getbounds(v)[2]),
-        unknowns(sys),
-    )
+    sys = ModelingToolkitBase.complete(opt_sys)
+    u0_map = map(unknowns(sys)) do v
+        lb, ub = ModelingToolkitBase.getbounds(v)
+        return v => 0.5 * (lb + ub)
+    end
     debug_info = Dict(
         :induced_discrete_measure => induced_discrete_measure,
         :reduced_objective => reduced_objective,
