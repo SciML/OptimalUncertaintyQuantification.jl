@@ -173,17 +173,19 @@ function construct_optimization_problem(
     # This was not very promising, so probably wont do it.
 end
 
-function numeric_probability_evaluator(expr, positions)
+function numeric_probability_evaluator(expr, positions, seen)
     value = Symbolics.value(expr)
     value isa Real && return _ -> value
     i = get(positions, value, 0)
     i != 0 && return x -> x[i]
     iscall(value) || return nothing
+    value in seen && return nothing
+    push!(seen, value)
     op = operation(value)
     # Keep Symbolics' folding order at floating-point event boundaries.
     any(f -> op === f, (+, -, *, /, ^, <, <=, >, >=, ==, isequal, isless, &, |, !)) ||
         return nothing
-    args = map(arg -> numeric_probability_evaluator(arg, positions), arguments(value))
+    args = map(arg -> numeric_probability_evaluator(arg, positions, seen), arguments(value))
     any(isnothing, args) && return nothing
     return numeric_probability_call(op, Tuple(args))
 end
@@ -193,7 +195,7 @@ numeric_probability_call(op, args) = x -> op(map(f -> f(x), args)...)
 function canonical_moments_probability_predicate(condition, variables)
     if !(condition isa Num)
         positions = Dict(Symbolics.value(v) => i for (i, v) in enumerate(variables))
-        evaluator = numeric_probability_evaluator(condition, positions)
+        evaluator = numeric_probability_evaluator(condition, positions, Base.IdSet{Any}())
         evaluator === nothing || return evaluator
     end
     return x -> Symbolics.evaluate(condition, Dict(variables .=> x))

@@ -59,6 +59,48 @@ obj_val = objective_f(
     @test_throws DomainError OUQBase.canonical_moments_probability_predicate(invalid, [x])(-1.0)
 end
 
+struct CountingPower <: Real
+    value::Float64
+    calls::Base.RefValue{Int}
+end
+
+Base.hash(x::CountingPower, h::UInt) = hash(x.value, hash(objectid(x.calls), h))
+Base.isequal(x::CountingPower, y::CountingPower) = isequal(x.value, y.value) && x.calls === y.calls
+
+function Base.:^(x::CountingPower, y::CountingPower)
+    x.calls[] += 1
+    return CountingPower(x.value^y.value, x.calls)
+end
+
+Base.:<(x::Float64, y::CountingPower) = x < y.value
+
+@testset "Stenger probability oracle with shared call nodes" begin
+    vars = @random_variables begin
+        Independent(Q, bounds = (0.0, 1.0))
+    end
+    expr = Q
+    for _ in 1:12
+        expr = expr^expr
+    end
+    condition = Symbolics.value(expr > 0.95)
+    predicate = OUQBase.canonical_moments_probability_predicate(condition, [Q])
+    point = 0.75
+    calls = Ref(0)
+    @test predicate(CountingPower(point, calls)) === Symbolics.evaluate(condition, Dict(Q => point))
+    @test calls[] == 12
+
+    aset = AdmissibleSet(vars, [𝔼(Q) ~ 0.4])
+    sys = OUQSystem(;
+        objective = ℙ(condition), admissible_set = aset,
+        reduction_alg = StengerCanonicalMoments(), parameters = Num[],
+    )
+    prob = OUQProblem(sys, OptimizationModel(), Oracle())
+    candidate = prob.optim_model.u0
+    law = DiscreteMeasureTransform1(only(values(raw_moments_map(sys))))(candidate)
+    expected = expectation(point -> Symbolics.evaluate(condition, Dict(Q => point)), law)
+    @test prob.optim_model.f(candidate, ()) === expected
+end
+
 @testset "Stenger probability oracle parameter substitution" begin
     vars = @random_variables begin
         Independent(Q, bounds = (0.0, 1.0))
