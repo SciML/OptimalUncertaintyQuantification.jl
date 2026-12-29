@@ -1,4 +1,5 @@
 using SciMLTesting, OUQBase, JET, Test
+using OUQBase: Symbolics
 
 # CanonicalMoments algorithms reexported so OUQBase users need not depend on
 # CanonicalMoments directly; documented at CanonicalMoments.
@@ -37,3 +38,19 @@ run_qa(
     ),
     reexports_allow = CANONICAL_MOMENTS_REEXPORTS,
 )
+
+function check_numeric_predicate(predicate::F, point) where {F}
+    JET.@test_opt target_modules = (OUQBase,) predicate(point)
+    @test predicate(point) === true
+    return @test (@allocated predicate(point)) == 0
+end
+
+@testset "Canonical moments numeric predicate inference" begin
+    @random_variables begin
+        Independent(Q, bounds = (0.0, 1.0))
+        Independent(R, bounds = (0.0, 1.0))
+    end
+    event = Symbolics.value(Q + R >= 0.5)
+    predicate = OUQBase.canonical_moments_probability_predicate(event, [Q, R])
+    check_numeric_predicate(predicate, [0.3, 0.2])
+end
