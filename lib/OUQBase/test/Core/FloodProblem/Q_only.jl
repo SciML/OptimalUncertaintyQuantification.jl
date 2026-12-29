@@ -1,4 +1,6 @@
-using Symbolics, ModelingToolkit
+using Symbolics
+using ModelingToolkitBase: @parameters
+using SciMLBase: solve
 using OUQBase
 using Test
 using OptimizationBBO

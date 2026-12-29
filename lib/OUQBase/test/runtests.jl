@@ -23,6 +23,7 @@ end
 if TEST_GROUP == "Core" || TEST_GROUP == "All"
     @safetestset "promote_symtype operators" include("Core/operators_promote_symtype.jl")
     @safetestset "Flood Problem (Q only)" include("Core/FloodProblem/Q_only.jl")
+    @safetestset "Symbolic optimization bounds" include("Core/symbolic_optimization_bounds.jl")
 
     # The flood-problem fixtures push every OUQSystem into Main-scoped problem
     # dictionaries (guarded by `isdefined(Main, ...)`), and the canonical-moments

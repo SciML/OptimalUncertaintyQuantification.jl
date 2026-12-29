@@ -427,10 +427,6 @@ function construct_optimization_problem(
     all_constraints = vcat(_reduced_constraints, _weight_constraints)
 
     _symbolic_decision_vars = extract_decision_vars(_discrete_measure_map)
-    u0_map = map(
-        v -> 0.5 * (ModelingToolkitBase.getbounds(v)[1] .+ ModelingToolkitBase.getbounds(v)[2]),
-        _symbolic_decision_vars,
-    )
 
     @named opt_sys = OptimizationSystem(
         reduced_objective,
@@ -438,7 +434,11 @@ function construct_optimization_problem(
         ouq_sys.parameters;
         constraints = all_constraints,
     )
-    sys = structural_simplify(opt_sys)
+    sys = ModelingToolkitBase.complete(opt_sys)
+    u0_map = map(unknowns(sys)) do v
+        lb, ub = ModelingToolkitBase.getbounds(v)
+        return v => 0.5 * (lb + ub)
+    end
     opt_prob = OptimizationProblem(
         sys,
         u0_map,

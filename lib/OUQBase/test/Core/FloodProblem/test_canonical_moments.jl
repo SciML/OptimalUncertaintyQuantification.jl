@@ -1,4 +1,4 @@
-using CanonicalMoments, ModelingToolkit
+using CanonicalMoments
 using OUQBase
 using DiscreteMeasures: ProductDiscreteMeasure, expectation, support
 using Symbolics: Symbolics, ≲, ≳
